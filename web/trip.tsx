@@ -1,5 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { ConnectHelp, CopyButton, Dialog } from "./connect";
 import {
   api,
   bestValues,
@@ -98,46 +99,6 @@ function ValueCell({ f, v, currency, best }: { f: Field; v: FieldValue | undefin
   return <span className={best ? "best" : ""}>{formatValue(f, v, currency)}</span>;
 }
 
-function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-  return (
-    <div className="overlay">
-      <button type="button" className="backdrop" onClick={onClose} aria-label="Close" tabIndex={-1} />
-      <div className="dialog" role="dialog" aria-modal="true" aria-label={title}>
-        <div className="dialog-head">
-          <h2>{title}</h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
-            ✕
-          </button>
-        </div>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-function CopyButton({ text, label }: { text: string; label: string }) {
-  const [done, setDone] = useState(false);
-  return (
-    <button
-      type="button"
-      className="btn"
-      onClick={() =>
-        navigator.clipboard.writeText(text).then(() => {
-          setDone(true);
-          setTimeout(() => setDone(false), 1500);
-        })
-      }
-    >
-      {done ? "Copied" : label}
-    </button>
-  );
-}
-
 // ---------------------------------------------------------------------------------------
 // Header and toolbar
 
@@ -180,34 +141,28 @@ function Header({ state, onReload }: { state: TripState; onReload: () => void })
             </button>
           )}
         </div>
+        {trip.description && <p className="trip-desc">{trip.description}</p>}
       </div>
       <div className="header-actions">
         <CopyButton text={state.link} label="Copy trip link" />
         <button type="button" className="btn" onClick={() => setShowConnect(true)}>
-          Use with Claude
+          Use with AI Agent
         </button>
       </div>
       {showConnect && (
-        <Dialog title="Use this trip with Claude" onClose={() => setShowConnect(false)}>
-          <ol className="steps">
-            <li>
-              In Claude, open <b>Settings → Connectors → Add custom connector</b> and enter:
-              <div className="copy-row">
-                <code>{state.mcp_url}</code>
-                <CopyButton text={state.mcp_url} label="Copy" />
-              </div>
-            </li>
-            <li>
-              In a chat, paste this trip's link and say what you want, e.g.{" "}
+        <Dialog title="Use this trip with an AI agent" onClose={() => setShowConnect(false)}>
+          <ConnectHelp mcpUrl={state.mcp_url}>
+            <p>
+              Then paste this trip's link in the chat and say what you want, e.g.{" "}
               <em>"Add these Airbnb links to {state.link}"</em> or{" "}
               <em>"Which places on {state.link} have a pool and cost under €100 each?"</em>
-              <div className="copy-row">
-                <code>{state.link}</code>
-                <CopyButton text={state.link} label="Copy" />
-              </div>
-            </li>
-          </ol>
-          <p className="muted">Anyone with the trip link can view and edit it. There are no accounts.</p>
+            </p>
+            <div className="copy-row">
+              <code>{state.link}</code>
+              <CopyButton text={state.link} label="Copy" />
+            </div>
+            <p className="muted">Anyone with the trip link can view and edit it. There are no accounts.</p>
+          </ConnectHelp>
         </Dialog>
       )}
     </header>
@@ -1027,8 +982,8 @@ function App() {
             <div className="empty-state big">
               <p>No places yet.</p>
               <p className="muted">
-                Add one with <b>+ Add</b>, or ask Claude to add listings or import your spreadsheet (see{" "}
-                <b>Use with Claude</b>).
+                Add one with <b>+ Add</b>, or ask an AI agent to add listings or import your spreadsheet (see{" "}
+                <b>Use with AI Agent</b>).
               </p>
             </div>
           ) : view === "table" ? (

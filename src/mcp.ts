@@ -137,6 +137,7 @@ function tripOut(t: Trip) {
     group_size: t.group_size,
     currency: t.currency,
   };
+  if (t.description) out.description = t.description;
   if (t.destination) out.destination = t.destination;
   if (t.start_date) out.start_date = t.start_date;
   if (t.end_date) out.end_date = t.end_date;
@@ -228,6 +229,12 @@ export function buildMcpServer({ db, allowCreate, allowFetch }: McpContext): Mcp
           .max(100)
           .describe("How many people split the cost; used for per-person prices"),
         currency: z.string().optional().describe("ISO 4217 code for prices, default EUR"),
+        description: z
+          .string()
+          .optional()
+          .describe(
+            "Short description of the trip for the board and link previews, e.g. 'Surf and sun for Henk's 40th'",
+          ),
         destination: z.string().optional().describe("Area or town; also helps geocode addresses"),
         start_date: z.string().optional().describe("YYYY-MM-DD"),
         end_date: z.string().optional().describe("YYYY-MM-DD"),
@@ -272,10 +279,11 @@ export function buildMcpServer({ db, allowCreate, allowFetch }: McpContext): Mcp
     {
       title: "Update trip",
       description:
-        "Change a trip's name, group size, currency, destination, dates or notes. Changing group_size changes every per-person price; changing currency only relabels amounts (no conversion).",
+        "Change a trip's name, description, group size, currency, destination, dates or notes. Changing group_size changes every per-person price; changing currency only relabels amounts (no conversion).",
       inputSchema: {
         trip: tripArg,
         name: z.string().optional(),
+        description: z.string().nullable().optional().describe("Replaces the description; null clears it"),
         group_size: z.number().int().min(1).max(100).optional(),
         currency: z.string().optional(),
         destination: z.string().nullable().optional(),

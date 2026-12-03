@@ -76,6 +76,19 @@ describe("mcp", () => {
     ]);
   });
 
+  test("trip description can be set, changed and cleared", async () => {
+    const created = await ctx.call("create_trip", {
+      name: "Ski week",
+      group_size: 4,
+      description: "Chalets near the lifts",
+    });
+    expect(created.trip.description).toBe("Chalets near the lifts");
+    const updated = await ctx.call("update_trip", { trip: created.trip.link, description: "Off-piste and fondue" });
+    expect(updated.trip.description).toBe("Off-piste and fondue");
+    const cleared = await ctx.call("update_trip", { trip: created.trip.link, description: null });
+    expect(cleared.trip.description).toBeUndefined();
+  });
+
   test("imports sheet-style rows and answers per-person questions", async () => {
     const { added } = await ctx.call("add_listings", {
       trip,

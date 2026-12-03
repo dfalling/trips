@@ -68,6 +68,9 @@ const MIGRATIONS = [
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
   `,
+  `
+  ALTER TABLE trips ADD COLUMN description TEXT;
+  `,
 ];
 
 export function openDb(path: string): Database {

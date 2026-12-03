@@ -185,6 +185,12 @@ code {
   flex-wrap: wrap;
   align-items: center;
 }
+.trip-desc {
+  margin: 6px 0 0;
+  color: var(--muted);
+  max-width: 72ch;
+  white-space: pre-line;
+}
 .header-actions {
   display: flex;
   gap: 8px;
@@ -834,6 +840,16 @@ fieldset {
   margin: 0;
   font-size: 17px;
 }
+.agents h3 {
+  margin: 14px 0 4px;
+  font-size: 14px;
+}
+.agents h3:first-child {
+  margin-top: 0;
+}
+.agents p {
+  margin: 0;
+}
 .steps {
   padding-left: 20px;
 }
@@ -877,6 +893,9 @@ fieldset {
 }
 .home li {
   margin-bottom: 10px;
+}
+.home .btn {
+  margin: 4px 0 12px;
 }
 
 .backdrop {

@@ -6,6 +6,15 @@
     <!-- The page URL is the trip's only credential: never send it to listing sites, tile servers or photo hosts. -->
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex, nofollow" />
+    <!-- Filled in per trip by the server (src/index.ts) so link previews show title, description and image. -->
+    <meta name="description" content="" />
+    <meta property="og:title" content="" />
+    <meta property="og:description" content="" />
+    <meta property="og:image" content="" />
+    <meta property="og:url" content="" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Trips" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>Trip</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 3 3 14h4v14h7v-8h4v8h7V14h4z' fill='%230f766e'/></svg>" />
     <link rel="stylesheet" href="./styles.css" />

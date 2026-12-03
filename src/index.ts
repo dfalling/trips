@@ -3,6 +3,7 @@ import home from "../web/home.html";
 import tripPage from "../web/trip.html";
 import { openDb } from "./db";
 import { handleMcp } from "./mcp";
+import { homePreview, type Preview, tripPreview } from "./preview";
 import {
   addComment,
   addListings,
@@ -103,15 +104,67 @@ const listingId = (raw: string) => {
 // MapLibre's worker can't be bundled with the page; serve the prebuilt module as-is.
 const maplibreWorker = Bun.file(Bun.resolveSync("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.dir));
 
+// Fallback preview image for the home page and for trips whose listings have no photos.
+const ogImage = Bun.file(`${import.meta.dir}/../web/og.png`);
+
+/**
+ * Bun bundles HTML imports only when a route returns them as a static value, so the pages are also
+ * exposed at internal paths; the public routes fetch those and fill in the meta tags (title,
+ * description, image) per request, so link previews work in WhatsApp and other sharing tools.
+ */
+const TRIP_BUNDLE = "/_bundle/trip";
+const HOME_BUNDLE = "/_bundle/home";
+
+function withPreview(res: Response, preview: Preview): Response {
+  const tags: Record<string, string> = {
+    description: preview.description,
+    "og:description": preview.description,
+    "og:image": preview.image,
+    "og:title": preview.title,
+    "og:url": preview.url,
+  };
+  const out = new HTMLRewriter()
+    .on("title", {
+      element(el) {
+        el.setInnerContent(preview.tabTitle);
+      },
+    })
+    .on("meta", {
+      element(el) {
+        const key = el.getAttribute("property") ?? el.getAttribute("name");
+        const value = key ? tags[key] : undefined;
+        if (value !== undefined) el.setAttribute("content", value);
+      },
+    })
+    .transform(res);
+  out.headers.set("Cache-Control", "no-store");
+  return out;
+}
+
 const port = Number(process.env.PORT ?? 3000);
 
-const server = Bun.serve({
+const server: Server<undefined> = Bun.serve({
   port,
   maxRequestBodySize: 100_000,
   development: process.env.NODE_ENV !== "production",
   routes: {
-    "/": home,
-    "/t/:id": tripPage,
+    "/": async () => withPreview(await fetch(new URL(HOME_BUNDLE, server.url)), homePreview),
+    "/t/:id": async (req) => {
+      let preview: Preview;
+      try {
+        const trip = getTrip(db, req.params.id);
+        preview = tripPreview(trip, listListings(db, trip.id));
+      } catch {
+        // Unknown trip: serve the page as-is; it shows the error client-side.
+        return fetch(new URL(TRIP_BUNDLE, server.url));
+      }
+      return withPreview(await fetch(new URL(TRIP_BUNDLE, server.url)), preview);
+    },
+    // Internal: the bundled pages, re-fetched by the public routes above. Not linked anywhere.
+    [TRIP_BUNDLE]: tripPage,
+    [HOME_BUNDLE]: home,
+    "/og.png": () =>
+      new Response(ogImage, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=604800" } }),
     "/health": () => json({ name: "trips", status: "ok" }),
     "/vendor/maplibre-gl-worker.mjs": () =>
       new Response(maplibreWorker, {

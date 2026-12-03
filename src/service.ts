@@ -20,6 +20,7 @@ export type Status = (typeof STATUSES)[number];
 export type Trip = {
   id: string;
   name: string;
+  description: string | null;
   destination: string | null;
   start_date: string | null;
   end_date: string | null;
@@ -89,6 +90,7 @@ export type ListingInput = {
 
 export type TripInput = {
   name: string;
+  description?: string | null;
   destination?: string | null;
   start_date?: string | null;
   end_date?: string | null;
@@ -198,11 +200,12 @@ export function createTrip(db: Database, input: TripInput): Trip {
   validateTripPatch({ ...input, currency });
   const id = newTripId();
   db.query(
-    `INSERT INTO trips (id, name, destination, start_date, end_date, group_size, currency, notes)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO trips (id, name, description, destination, start_date, end_date, group_size, currency, notes)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).run(
     id,
     name,
+    cleanText(input.description, 1000, "description"),
     cleanText(input.destination, 200, "destination"),
     input.start_date ?? null,
     input.end_date ?? null,
@@ -239,6 +242,7 @@ export function updateTrip(db: Database, ref: string, patch: Partial<TripInput>)
     if (!name) throw new UserError("name can't be empty");
     set("name", name);
   }
+  if (patch.description !== undefined) set("description", cleanText(patch.description, 1000, "description"));
   if (patch.destination !== undefined) set("destination", cleanText(patch.destination, 200, "destination"));
   if (patch.start_date !== undefined) set("start_date", patch.start_date || null);
   if (patch.end_date !== undefined) set("end_date", patch.end_date || null);

@@ -12,7 +12,8 @@ A shared board for comparing lodging, with an MCP server as the main way to edit
 - `src/coerce.ts`: lenient parsing of field values. `src/enrich.ts`: OpenGraph/JSON-LD reading of listing pages.
   `src/geocode.ts`: Nominatim with a cache and 1 req/s limit.
 - `src/db.ts`: SQLite schema; append new migrations to `MIGRATIONS`, never edit applied ones.
-- `web/`: React page served with Bun HTML imports (`trip.html` → `trip.tsx`). MapLibre's worker is served from
+- `web/`: React pages served with Bun HTML imports (`trip.html` → `trip.tsx`, `home.html` → `home.tsx`; shared
+  dialog/copy/connect-help components in `connect.tsx`). MapLibre's worker is served from
   `/vendor/` because it can't be bundled.
 
 ## Conventions
